@@ -1,5 +1,7 @@
 # Employee Leave Management System
 
+[![Tests](https://github.com/SharmaKabir/five-graded/actions/workflows/tests.yml/badge.svg)](https://github.com/SharmaKabir/five-graded/actions/workflows/tests.yml)
+
 A Flask REST API and a separate Flask browser client for submitting, tracking, and deciding employee leave requests. The browser sends jQuery AJAX requests only to the client app. The client stores the API JWT in a server-side filesystem session and forwards requests to the API; the JWT is never returned to browser JavaScript.
 
 ## Requirements
@@ -25,13 +27,10 @@ In the API terminal:
 source .venv/bin/activate
 cd api_app
 export API_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
-flask --app run.py init-db
-flask --app run.py create-admin
-flask --app run.py create-employee
 python run.py
 ```
 
-Employees can also create accounts from the sign-in page; administrator accounts can only be created using the CLI. The account commands prompt for a name, email, and a non-empty password with no minimum length. Passwords are hashed before storage; strong passwords are recommended. No evaluation credentials are supplied or committed.
+The API creates missing tables automatically when it starts. Open `http://127.0.0.1:5000/setup` in the browser client on first run to create one administrator account and one employee account. This setup page is available only while the database has no accounts; after setup, new public signups are restricted to employee accounts. Passwords are hashed before storage; strong passwords are recommended. No evaluation credentials are supplied or committed.
 
 The API listens on `http://127.0.0.1:5001`. SQLite is the default database. `API_DATABASE_URI` may override it. The database and session files are local development data and are ignored by Git.
 
@@ -51,7 +50,7 @@ Open `http://127.0.0.1:5000`. The browser-facing client and REST API are indepen
 
 The database has exactly two business tables: `Employee` and `LeaveRequest`. Employee roles are restricted to `Admin` and `Employee`; leave statuses are restricted to `Pending`, `Approved`, and `Rejected`. A leave request references one employee, and the ORM relationship is bidirectional. Unique email, required columns, foreign keys, role/status checks, and the date-range check are enforced. SQLite foreign-key enforcement is enabled.
 
-`flask --app run.py init-db` creates the tables in the configured database. It is an initialization command, not a schema migration system; back up data before making schema changes.
+The API creates the tables in the configured database at startup. `flask --app run.py init-db` remains available for explicitly initializing an empty database, but it is not a schema migration system; back up data before making schema changes.
 
 ## API Endpoints
 
@@ -60,6 +59,7 @@ All endpoints use JSON. Leave requests require `Authorization: Bearer <access-to
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | `POST /api/auth/login` | Public | Verify credentials and issue an API access token |
+| `POST /api/auth/setup` | First run only | Create the first Admin and Employee accounts; returns 409 after setup is complete |
 | `POST /api/auth/signup` | Public | Create an employee account |
 | `GET /api/auth/me` | Authenticated | Return the current user identity and role |
 | `GET /api/leaves` | Employee / Admin | Employees see only their own records; Admins see all records. Supports status, employee ID, and date filters. |
@@ -86,7 +86,7 @@ source .venv/bin/activate
 python -m pytest -v
 ```
 
-The suite covers 23 cases across API auth, CRUD, validation, ownership, role checks, terminal decisions, cache invalidation, client sessions, CSRF, expired tokens, and employee/admin workflows. Test databases and cache state are recreated per test.
+The suite covers API auth, first-run setup, CRUD, validation, ownership, role checks, terminal decisions, cache invalidation, client sessions, CSRF, expired tokens, and employee/admin workflows. Test databases and cache state are recreated per test.
 
 ## Evaluation Demonstration
 

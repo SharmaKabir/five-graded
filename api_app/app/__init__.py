@@ -9,7 +9,6 @@ from flask_caching import Cache
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from werkzeug.exceptions import HTTPException
-from werkzeug.security import generate_password_hash
 
 from .logging_config import configure_logging
 
@@ -50,6 +49,10 @@ def create_app(test_config=None):
         extra={"outcome": "testing" if app.config.get("TESTING") else "development"},
     )
     db.init_app(app)
+    with app.app_context():
+        from . import models  # noqa: F401
+
+        db.create_all()
     jwt.init_app(app)
     cache.init_app(app)
 
@@ -92,37 +95,5 @@ def create_app(test_config=None):
 
         db.create_all()
         click.echo("Database tables created.")
-
-    @app.cli.command("create-admin")
-    @click.option("--name", prompt="Full name")
-    @click.option("--email", prompt="Email")
-    def create_admin_command(name, email):
-        create_account("Admin", name, email)
-
-    @app.cli.command("create-employee")
-    @click.option("--name", prompt="Full name")
-    @click.option("--email", prompt="Email")
-    def create_employee_command(name, email):
-        create_account("Employee", name, email)
-
-    def create_account(role, name, email):
-        from .models import Employee
-
-        normalized_email = email.strip().lower()
-        if not name.strip() or normalized_email.count("@") != 1 or "." not in normalized_email.rsplit("@", 1)[-1]:
-            raise click.ClickException("Enter a full name and a valid email address.")
-        if Employee.query.filter_by(email=normalized_email).first():
-            raise click.ClickException("An account with that email already exists.")
-        password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
-        employee = Employee(
-            full_name=name.strip(),
-            email=normalized_email,
-            password_hash=generate_password_hash(password),
-            role=role,
-        )
-        db.session.add(employee)
-        db.session.commit()
-        app.logger.info("account_created", extra={"actor_id": employee.id, "outcome": role.lower()})
-        click.echo(f"{role} account created.")
 
     return app

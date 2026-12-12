@@ -47,6 +47,17 @@ def test_signup_and_login_through_client(client, csrf_for):
     assert client.get("/dashboard").status_code == 200
 
 
+def test_initial_setup_page_and_proxy_are_available(client, csrf_for):
+    assert client.get("/setup").status_code == 200
+    assert b'id="setup-form"' in client.get("/setup").data
+    response = client.post(
+        "/client-api/setup",
+        json={"admin": {}, "employee": {}},
+        headers={"X-CSRFToken": csrf_for()},
+    )
+    assert response.status_code == 409
+
+
 def test_client_login_rejects_invalid_credentials(client, csrf_for):
     response = login(client, csrf_for(), password="wrong")
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="login-page">
+  <section class="login-panel" aria-labelledby="signup-title">
+    <h1 id="signup-title">Create an account</h1>
+    <div id="signup-message" class="notice" role="alert" hidden></div>
+    <form id="signup-form">
+      <label for="full-name">Full name</label>
+      <input id="full-name" name="full_name" type="text" autocomplete="name" required maxlength="120">
+      <label for="signup-email">Work email</label>
+      <input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254">
+      <label for="signup-password">Password</label>
+      <input id="signup-password" name="password" type="password" autocomplete="new-password" required>
+      <label for="confirm-password">Confirm password</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" required>
+      <button class="button button-primary login-submit" type="submit">
+        <span class="button-label">Create account</span><span class="button-spinner" hidden aria-hidden="true"></span>
+      </button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('ui.login') }}">Sign in</a></p>
+  </section>
+</main>
+{% endblock %}

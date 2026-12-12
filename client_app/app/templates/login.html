@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="login-page">
+  <section class="login-panel" aria-labelledby="login-title">
+    <h1 id="login-title">leave mgmt system (by kabir sharma)</h1>
+    <p class="login-intro">Sign in to manage leave requests.</p>
+    <div id="login-message" class="notice" role="alert" hidden></div>
+    <form id="login-form" novalidate>
+      <label for="email">Work email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button button-primary login-submit" type="submit">
+        <span class="button-label">Sign in</span><span class="button-spinner" hidden aria-hidden="true"></span>
+      </button>
+    </form>
+    <p class="auth-switch">New here? <a href="{{ url_for('ui.signup') }}">Create an account</a></p>
+    <p class="login-footnote">Employee Leave Management</p>
+  </section>
+</main>
+{% endblock %}

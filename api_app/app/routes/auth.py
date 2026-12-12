@@ -9,49 +9,6 @@ from ..models import Employee
 auth_bp = Blueprint("auth", __name__)
 
 
-def _validated_account(payload, role):
-    if not isinstance(payload, dict):
-        return None, "Account details are required"
-    name = payload.get("full_name")
-    email = payload.get("email")
-    password = payload.get("password")
-    if not isinstance(name, str) or not name.strip() or len(name.strip()) > 120:
-        return None, "Enter a name of up to 120 characters"
-    if not isinstance(email, str):
-        return None, "Enter a valid email address"
-    email = email.strip().lower()
-    if len(email) > 254 or email.count("@") != 1 or not email.split("@")[0] or "." not in email.rsplit("@", 1)[-1]:
-        return None, "Enter a valid email address"
-    if not isinstance(password, str) or not password:
-        return None, "Password is required"
-    return Employee(full_name=name.strip(), email=email, password_hash=generate_password_hash(password), role=role), None
-
-
-@auth_bp.post("/setup")
-def setup():
-    if Employee.query.first() is not None:
-        return jsonify(error="Initial setup has already been completed"), 409
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return jsonify(error="A JSON object is required"), 400
-    admin, error = _validated_account(payload.get("admin"), "Admin")
-    if error:
-        return jsonify(error=f"Admin account: {error}"), 400
-    employee, error = _validated_account(payload.get("employee"), "Employee")
-    if error:
-        return jsonify(error=f"Employee account: {error}"), 400
-    if admin.email == employee.email:
-        return jsonify(error="Admin and employee accounts must use different email addresses"), 400
-    db.session.add_all([admin, employee])
-    try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        return jsonify(error="Initial setup has already been completed"), 409
-    current_app.logger.info("initial_accounts_created", extra={"actor_id": admin.id, "outcome": "admin_and_employee"})
-    return jsonify(admin=admin.public_data(), employee=employee.public_data()), 201
-
-
 @auth_bp.post("/signup")
 def signup():
     payload = request.get_json(silent=True)

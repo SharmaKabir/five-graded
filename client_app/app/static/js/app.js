@@ -111,30 +111,6 @@
     });
   }
 
-  function setupInitialAccounts() {
-    $("#setup-form").on("submit", function (event) {
-      event.preventDefault();
-      const $button = $(this).find("button[type='submit']");
-      if ($button.prop("disabled")) return;
-      clearMessage("#setup-message");
-      if ($("#admin-password").val() !== $("#admin-confirm-password").val() || $("#employee-password").val() !== $("#employee-confirm-password").val()) {
-        showMessage("#setup-message", "Passwords do not match.", "error");
-        return;
-      }
-      setBusy($button, true);
-      apiCall("POST", "/client-api/setup", {
-        admin: { full_name: $("#admin-name").val(), email: $("#admin-email").val(), password: $("#admin-password").val() },
-        employee: { full_name: $("#employee-name").val(), email: $("#employee-email").val(), password: $("#employee-password").val() },
-      }).done(function () {
-        window.location.assign("/login?setup=1");
-      }).fail(function (xhr) {
-        showMessage("#setup-message", errorMessage(xhr), "error");
-      }).always(function () {
-        setBusy($button, false);
-      });
-    });
-  }
-
   function renderEmployeeLeaves(leaves) {
     employeeLeaves = leaves;
     const $body = $("#employee-leaves").empty();
@@ -328,7 +304,6 @@
     showToday();
     setupLogin();
     setupSignup();
-    setupInitialAccounts();
     if ($("main[data-view='employee']").length) setupEmployee();
     if ($("main[data-view='admin']").length) setupAdmin();
     $(".js-logout").on("click", function () {

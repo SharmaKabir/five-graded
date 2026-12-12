@@ -100,10 +100,6 @@ textarea { resize: vertical; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 .login-panel h1 { font-size: 28px; }
 .login-intro { margin: 8px 0 24px; color: var(--muted); }
-.setup-panel { width: min(520px, 100%); }
-.setup-panel h2 { margin-top: 20px; font-size: 15px; color: var(--green-dark); }
-.setup-panel h2:first-of-type { margin-top: 0; }
-.setup-account-heading { padding-top: 18px; border-top: 1px solid var(--line); }
 .login-panel label { margin-top: 15px; }
 .login-submit { margin-top: 22px; }
 .auth-switch { margin: 20px 0 0; color: var(--muted); font-size: 13px; text-align: center; }

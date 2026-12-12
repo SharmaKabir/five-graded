@@ -98,13 +98,6 @@ def signup():
     return render_template("signup.html")
 
 
-@ui_bp.get("/setup")
-def setup():
-    if session.get("user"):
-        return redirect(url_for("ui.index"))
-    return render_template("setup.html")
-
-
 @ui_bp.get("/admin")
 @admin_required
 def admin_dashboard():
@@ -142,11 +135,6 @@ def proxy_login():
 @proxy_bp.post("/signup")
 def proxy_signup():
     return _upstream_response("POST", "/api/auth/signup", json_data=request.get_json(silent=True), needs_session=False)
-
-
-@proxy_bp.post("/setup")
-def proxy_setup():
-    return _upstream_response("POST", "/api/auth/setup", json_data=request.get_json(silent=True), needs_session=False)
 
 
 @proxy_bp.post("/logout")

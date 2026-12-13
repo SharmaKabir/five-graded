@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.7.0 -- ./.venv/bin/python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pytest.ini
+testpaths: api_app/tests, client_app/tests
+collecting ... collected 42 items
+
+api_app/tests/test_auth.py::test_signup_creates_employee_with_short_password PASSED [  2%]
+api_app/tests/test_auth.py::test_signup_rejects_duplicate_and_invalid_input PASSED [  4%]
+api_app/tests/test_auth.py::test_account_creation_accepts_short_password[create-admin-Admin] PASSED [  7%]
+api_app/tests/test_auth.py::test_account_creation_accepts_short_password[create-employee-Employee] PASSED [  9%]
+api_app/tests/test_auth.py::test_login_returns_token_and_minimum_identity PASSED [ 11%]
+api_app/tests/test_auth.py::test_invalid_login_is_rejected_without_token PASSED [ 14%]
+api_app/tests/test_auth.py::test_login_is_logged_to_file_and_stderr PASSED [ 16%]
+api_app/tests/test_auth.py::test_log_files_rotate_without_duplicate_handlers[api_app.app.logging_config-api.log] PASSED [ 19%]
+api_app/tests/test_auth.py::test_log_files_rotate_without_duplicate_handlers[client_app.app.logging_config-client.log] PASSED [ 21%]
+api_app/tests/test_auth.py::test_login_requires_json_fields PASSED       [ 23%]
+api_app/tests/test_cache.py::test_leave_list_cache_is_scoped_and_invalidated_after_create PASSED [ 26%]
+api_app/tests/test_cache.py::test_leave_list_cache_is_invalidated_after_update PASSED [ 28%]
+api_app/tests/test_cache.py::test_employee_cache_is_invalidated_after_admin_decision PASSED [ 30%]
+api_app/tests/test_leaves_api.py::test_employee_can_create_read_update_and_cancel_pending_leave PASSED [ 33%]
+api_app/tests/test_leaves_api.py::test_create_rejects_missing_required_field PASSED [ 35%]
+api_app/tests/test_leaves_api.py::test_create_rejects_invalid_date_range PASSED [ 38%]
+api_app/tests/test_leaves_api.py::test_create_rejects_malformed_date PASSED [ 40%]
+api_app/tests/test_permissions.py::test_employee_list_contains_only_own_requests PASSED [ 42%]
+api_app/tests/test_permissions.py::test_employee_cannot_read_another_employees_request PASSED [ 45%]
+api_app/tests/test_permissions.py::test_employee_cannot_modify_another_employees_request[patch] PASSED [ 47%]
+api_app/tests/test_permissions.py::test_employee_cannot_modify_another_employees_request[delete] PASSED [ 50%]
+api_app/tests/test_permissions.py::test_employee_cannot_decide_request_or_change_status_fields PASSED [ 52%]
+api_app/tests/test_permissions.py::test_admin_can_view_all_and_decide_pending_request PASSED [ 54%]
+api_app/tests/test_permissions.py::test_admin_cannot_change_a_terminal_decision PASSED [ 57%]
+api_app/tests/test_permissions.py::test_admin_cannot_submit_an_invalid_decision_status PASSED [ 59%]
+api_app/tests/test_permissions.py::test_admin_cannot_submit_a_non_string_decision_status[status0] PASSED [ 61%]
+api_app/tests/test_permissions.py::test_admin_cannot_submit_a_non_string_decision_status[status1] PASSED [ 64%]
+api_app/tests/test_permissions.py::test_admin_cannot_submit_a_non_string_decision_status[None] PASSED [ 66%]
+api_app/tests/test_permissions.py::test_admin_cannot_submit_a_non_string_decision_status[1] PASSED [ 69%]
+api_app/tests/test_permissions.py::test_employee_cannot_edit_or_cancel_non_pending_request PASSED [ 71%]
+client_app/tests/test_client_routes.py::test_unauthenticated_dashboard_redirects_to_login PASSED [ 73%]
+client_app/tests/test_client_routes.py::test_login_displays_application_title PASSED [ 76%]
+client_app/tests/test_client_routes.py::test_client_login_keeps_api_token_server_side PASSED [ 78%]
+client_app/tests/test_client_routes.py::test_client_login_is_logged_to_file_and_stderr PASSED [ 80%]
+client_app/tests/test_client_routes.py::test_signup_and_login_through_client PASSED [ 83%]
+client_app/tests/test_client_routes.py::test_client_login_rejects_invalid_credentials PASSED [ 85%]
+client_app/tests/test_client_routes.py::test_authenticated_employee_can_load_dashboard_and_proxy_leaves PASSED [ 88%]
+client_app/tests/test_client_routes.py::test_state_changing_client_route_requires_csrf PASSED [ 90%]
+client_app/tests/test_client_routes.py::test_logout_clears_session_and_protected_access PASSED [ 92%]
+client_app/tests/test_client_routes.py::test_employee_cannot_open_admin_page_or_decision_proxy PASSED [ 95%]
+client_app/tests/test_client_routes.py::test_expired_api_token_clears_client_session PASSED [ 97%]
+client_app/tests/test_client_routes.py::test_admin_can_decide_employee_request_through_client_proxy PASSED [100%]
+
+============================= 42 passed in 10.85s ==============================

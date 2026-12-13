@@ -250,7 +250,7 @@ def decide_leave(leave_id):
     if not isinstance(payload, dict) or set(payload) - {"status", "admin_comment"}:
         return jsonify(error="A valid decision JSON object is required"), 400
     new_status = payload.get("status")
-    if new_status not in {"Approved", "Rejected"}:
+    if not isinstance(new_status, str) or new_status not in {"Approved", "Rejected"}:
         return jsonify(error="status must be Approved or Rejected"), 400
     comment = payload.get("admin_comment")
     if comment is not None and (not isinstance(comment, str) or len(comment) > 2000):

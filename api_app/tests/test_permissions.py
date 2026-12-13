@@ -1,3 +1,5 @@
+import pytest
+
 from api_app.app import db
 from api_app.app.models import LeaveRequest
 
@@ -27,6 +29,28 @@ def test_employee_cannot_read_another_employees_request(client, employee_headers
 
     assert response.status_code == 404
     assert response.get_json() == {"error": "Leave request not found"}
+
+
+@pytest.mark.parametrize("method", ["patch", "delete"])
+def test_employee_cannot_modify_another_employees_request(
+    client, app, employee_headers, token_for, leave_payload, method
+):
+    other_headers = {"Authorization": f"Bearer {token_for('other@example.test', 'other-pass')}"}
+    other_id = create_request(client, other_headers, leave_payload)
+
+    response = client.open(
+        f"/api/leaves/{other_id}",
+        method=method.upper(),
+        headers=employee_headers,
+        json={"reason": "Unauthorized change"} if method == "patch" else None,
+    )
+
+    assert response.status_code == 404
+    with app.app_context():
+        stored = db.session.get(LeaveRequest, other_id)
+        assert stored is not None
+        assert stored.reason == leave_payload["reason"]
+        assert stored.status == "Pending"
 
 
 def test_employee_cannot_decide_request_or_change_status_fields(client, app, employee_headers, leave_payload):
@@ -96,6 +120,22 @@ def test_admin_cannot_submit_an_invalid_decision_status(client, admin_headers, e
 
     assert response.status_code == 400
     assert response.get_json()["error"] == "status must be Approved or Rejected"
+
+
+@pytest.mark.parametrize("status", [[], {}, None, 1])
+def test_admin_cannot_submit_a_non_string_decision_status(
+    client, app, admin_headers, employee_headers, leave_payload, status
+):
+    leave_id = create_request(client, employee_headers, leave_payload)
+
+    response = client.patch(
+        f"/api/leaves/{leave_id}/decision", headers=admin_headers, json={"status": status}
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "status must be Approved or Rejected"
+    with app.app_context():
+        assert db.session.get(LeaveRequest, leave_id).status == "Pending"
 
 
 def test_employee_cannot_edit_or_cancel_non_pending_request(client, admin_headers, employee_headers, leave_payload):

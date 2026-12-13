@@ -307,8 +307,14 @@
     if ($("main[data-view='employee']").length) setupEmployee();
     if ($("main[data-view='admin']").length) setupAdmin();
     $(".js-logout").on("click", function () {
-      apiCall("POST", "/client-api/logout").always(function () {
+      const $button = $(this).prop("disabled", true);
+      apiCall("POST", "/client-api/logout").done(function () {
         window.location.replace("/login");
+      }).fail(function () {
+        const message = "Could not sign out. Please refresh the page and try again.";
+        const selector = $("main[data-view='admin']").length ? "#admin-message" : "#employee-message";
+        showMessage(selector, message, "error");
+        $button.prop("disabled", false);
       });
     });
   });

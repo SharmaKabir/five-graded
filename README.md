@@ -5,12 +5,12 @@ A Flask REST API and a separate Flask browser client for submitting, tracking, a
 ## Requirements
 
 - Python 3.10 or newer
-- The existing project virtual environment (`.venv`)
 - A modern browser and network access to the jQuery, Bootstrap, and font CDNs used by the templates
 
-Install the declared dependencies from the project root:
+Create a virtual environment and install the declared dependencies from the project root:
 
 ```bash
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
@@ -92,7 +92,9 @@ source .venv/bin/activate
 python -m pytest -v
 ```
 
-The suite covers 23 cases across API auth, CRUD, validation, ownership, role checks, terminal decisions, cache invalidation, client sessions, CSRF, expired tokens, and employee/admin workflows. Test databases and cache state are recreated per test.
+The suite covers API auth, CRUD, validation, ownership, role checks, terminal decisions, cache invalidation, client sessions, CSRF, expired tokens, and employee/admin workflows. Test databases and cache state are recreated per test.
+
+Execution output and screenshots are in `screenshots/`. The AJAX/cache/denial screenshot includes an annotated trace of actual browser responses; the log screenshot renders actual JSON records from an isolated demonstration.
 
 ## Evaluation Demonstration
 

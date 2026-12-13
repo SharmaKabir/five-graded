@@ -28,6 +28,8 @@ export API_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(
 python -m flask --app run.py init-db
 python -m flask --app run.py create-admin
 python -m  flask --app run.py create-employee
+# Optional: add sample employees and requests (see below).
+python -m flask --app run.py seed-demo
 python run.py
 ```
 
@@ -46,6 +48,18 @@ python run.py
 ```
 
 Open `http://127.0.0.1:5000`. The browser-facing client and REST API are independently runnable. For HTTPS deployments, set `CLIENT_COOKIE_SECURE=1`; it remains disabled for local HTTP development. Configure `CLIENT_SESSION_DIR` to a private, persistent directory when deploying the client.
+
+### Optional demo data
+
+For local evaluation, after `init-db` and before starting the API, run this from `api_app` with the virtual environment activated and `API_JWT_SECRET` set:
+
+```bash
+python -m flask --app run.py seed-demo
+```
+
+Enter and confirm a password when prompted. The command creates five fictional employees (`demo.employee1@example.test` through `demo.employee5@example.test`), each with one Pending, one Approved, and one Rejected request. Sign in as any of these employees using the password you entered. Create an Admin separately using `create-admin`.
+
+The command never changes an existing account: it skips matching email addresses, including their requests, and only creates missing demo employees. Running it again does not duplicate data or reset passwords. Use only a development database and stop the API before seeding; the running server's in-memory cache is not shared with the command.
 
 ## Data Model
 

@@ -55,9 +55,11 @@ def create_app(test_config=None):
 
     from .routes.auth import auth_bp
     from .routes.leaves import leaves_bp
+    from .seed_demo import seed_demo_command
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(leaves_bp, url_prefix="/api/leaves")
+    app.cli.add_command(seed_demo_command)
 
     @app.errorhandler(404)
     def not_found(_error):

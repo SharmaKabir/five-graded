@@ -20,8 +20,8 @@ def test_login_displays_application_title(client):
     response = client.get("/login")
 
     assert response.status_code == 200
-    assert b"<title>leave mgmt system (by kabir sharma)</title>" in response.data
-    assert b'<h1 id="login-title">leave mgmt system (by kabir sharma)</h1>' in response.data
+    assert b"<title>Leave MGMT System</title>" in response.data
+    assert b'<h1 id="login-title">Leave MGMT System</h1>' in response.data
     assert b"brand-mark" not in response.data
     assert b"PEOPLE OPERATIONS" not in response.data
 
@@ -77,7 +77,7 @@ def test_authenticated_employee_can_load_dashboard_and_proxy_leaves(client, csrf
     leaves = client.get("/client-api/leaves")
 
     assert page.status_code == 200
-    assert b"<title>leave mgmt system (by kabir sharma)</title>" in page.data
+    assert b"<title>Leave MGMT System</title>" in page.data
     assert b"brand-mark" not in page.data
     assert b"Request time off" in page.data
     assert leaves.status_code == 200

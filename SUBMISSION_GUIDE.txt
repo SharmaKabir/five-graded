@@ -1,0 +1,186 @@
+EMPLOYEE LEAVE MANAGEMENT SYSTEM - SUBMISSION AND DEMO GUIDE
+===========================================================
+
+SUBMISSION
+----------
+Uploaded ZIP archive: KabirSharma_assignment5.zip
+GitHub repository: https://github.com/SharmaKabir/five-graded
+
+The ZIP and GitHub repository contain the Employee Leave Management System,
+with a Flask REST API and a separate Flask browser client.
+
+
+LOCAL SETUP
+-----------
+From the project root, install the dependencies:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+
+Start and configure the API in a terminal:
+
+    source .venv/bin/activate
+    cd api_app
+    export API_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    python -m flask --app run.py init-db
+
+The API uses a local SQLite database by default. Keep the API_JWT_SECRET
+available in this terminal while running API commands and starting the API.
+
+
+CREATE AN ADMIN ACCOUNT THROUGH THE CLI
+---------------------------------------
+Run this in the API terminal, from the api_app directory:
+
+    python -m flask --app run.py create-admin
+
+The CLI interactively asks for a full name, email, and password. Password
+input is hidden and must be entered twice to confirm. For a local walkthrough,
+enter:
+
+    Full name: Demo Administrator
+    Email: admin@example.test
+    Password: AdminDemo!2026
+
+The account gets the Admin role. These are sample credentials to enter during
+account creation; the account is not pre-created. If that email already exists
+in the database, the CLI will stop with an error instead of changing it.
+Do not use these example credentials outside a disposable local demo.
+
+
+SEED DEMO EMPLOYEES AND LEAVE REQUESTS
+--------------------------------------
+Run this in the API terminal, from api_app, after init-db and before starting
+the API server:
+
+    python -m flask --app run.py seed-demo
+
+The command asks for a password and confirmation; input is hidden. Enter
+DemoOnly!2026 at both prompts for the example demo credentials.
+
+The seeder creates these five Employee accounts:
+
+    Name                Email                              Password
+    Demo Employee 1     demo.employee1@example.test        DemoOnly!2026
+    Demo Employee 2     demo.employee2@example.test        DemoOnly!2026
+    Demo Employee 3     demo.employee3@example.test        DemoOnly!2026
+    Demo Employee 4     demo.employee4@example.test        DemoOnly!2026
+    Demo Employee 5     demo.employee5@example.test        DemoOnly!2026
+
+Each newly seeded employee receives three requests: one Pending, one Approved,
+and one Rejected. If a matching demo email already exists, that account and
+its requests are skipped; the command does not reset its password or duplicate
+its requests. If all five accounts already exist, the seeder does not prompt
+for a password.
+
+Start the API after account creation and seeding:
+
+    python run.py
+
+The API listens at http://127.0.0.1:5001.
+
+
+START THE BROWSER CLIENT
+------------------------
+Open a second terminal at the project root:
+
+    source .venv/bin/activate
+    export CLIENT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    export API_BASE_URL="http://127.0.0.1:5001"
+    cd client_app
+    python run.py
+
+Open the sign-in page at http://127.0.0.1:5000/login.
+
+    Admin sign-in:
+      Email:    admin@example.test
+      Password: AdminDemo!2026
+      Admin page: http://127.0.0.1:5000/admin
+
+    Demo employee sign-in:
+      Email:    demo.employee1@example.test
+      Password: DemoOnly!2026
+      Employee dashboard: http://127.0.0.1:5000/dashboard
+
+Use the other demo.employeeN@example.test addresses for the other seeded
+employees. All demo employee accounts share the password entered at seeding.
+
+
+API ENDPOINTS
+-------------
+API base URL: http://127.0.0.1:5001
+
+Public authentication endpoints:
+
+    POST /api/auth/login       Log in; returns access_token and user
+    POST /api/auth/signup      Create a regular Employee account
+
+Authenticated endpoint:
+
+    GET  /api/auth/me          Get the current account and role
+
+Leave endpoints (send Authorization: Bearer <access-token>):
+
+    GET    /api/leaves                   List requests
+    POST   /api/leaves                   Employee creates a request
+    GET    /api/leaves/<id>              Get one request
+    PUT    /api/leaves/<id>              Employee edits a Pending request
+    PATCH  /api/leaves/<id>              Employee partially edits a Pending request
+    DELETE /api/leaves/<id>              Employee cancels a Pending request
+    PATCH  /api/leaves/<id>/decision     Admin approves/rejects a Pending request
+
+Employees can only access their own requests. Admins can view all requests and
+decide Pending requests. An API access token expires after one hour.
+
+Example: log in directly to the API as the Admin:
+
+    curl -sS -X POST http://127.0.0.1:5001/api/auth/login \
+      -H 'Content-Type: application/json' \
+      -d '{"email":"admin@example.test","password":"AdminDemo!2026"}'
+
+Copy the access_token from the response, then set it in the shell (replace
+the placeholder with the returned token):
+
+    export TOKEN='<paste access_token here>'
+
+Use that token to inspect the account and list requests:
+
+    curl -sS http://127.0.0.1:5001/api/auth/me \
+      -H "Authorization: Bearer $TOKEN"
+
+    curl -sS http://127.0.0.1:5001/api/leaves \
+      -H "Authorization: Bearer $TOKEN"
+
+Filter the Admin list to Pending requests:
+
+    curl -sS 'http://127.0.0.1:5001/api/leaves?status=Pending' \
+      -H "Authorization: Bearer $TOKEN"
+
+Create a leave request as an Employee. Log in using the employee account to
+get an Employee token first; then use that token for this request:
+
+    curl -sS -X POST http://127.0.0.1:5001/api/leaves \
+      -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer $TOKEN" \
+      -d '{"leave_type":"Annual","start_date":"2027-01-10","end_date":"2027-01-12","reason":"Family trip"}'
+
+To decide a Pending request as Admin, set LEAVE_ID to the returned leave
+request id and use the Admin token:
+
+    LEAVE_ID=1
+    curl -sS -X PATCH "http://127.0.0.1:5001/api/leaves/$LEAVE_ID/decision" \
+      -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer $TOKEN" \
+      -d '{"status":"Approved","admin_comment":"Approved for demonstration"}'
+
+The browser UI uses the client proxy routes under /client-api/ and keeps the
+API token server-side; direct API calls shown above are for API testing.
+
+
+SECURITY NOTE
+-------------
+The passwords above are public, local demonstration values, not production
+credentials and not pre-created accounts. Choose new strong passwords and
+secrets for any real deployment. Do not expose the Flask development servers
+or use these example credentials on a public service.

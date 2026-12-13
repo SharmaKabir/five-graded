@@ -1,3 +1,6 @@
+import json
+
+
 def login(client, csrf_token, email="client@example.test", password="client-pass"):
     return client.post(
         "/client-api/login",
@@ -32,6 +35,17 @@ def test_client_login_keeps_api_token_server_side(client, csrf_for):
     with client.session_transaction() as browser_session:
         assert browser_session["access_token"]
         assert browser_session["user"]["email"] == "client@example.test"
+
+
+def test_client_login_is_logged_to_file_and_stderr(capsys, client, csrf_for, tmp_path):
+    response = login(client, csrf_for())
+
+    assert response.status_code == 200
+    records = [json.loads(line) for line in (tmp_path / "client-logs" / "client.log").read_text().splitlines()]
+    event = next(record for record in records if record["event"] == "client_login_succeeded")
+    assert event["outcome"] == "success"
+    assert "client_login_succeeded" in capsys.readouterr().err
+    assert "client-pass" not in json.dumps(records)
 
 
 def test_signup_and_login_through_client(client, csrf_for):

@@ -14,6 +14,7 @@ def app(tmp_path):
             "JWT_SECRET_KEY": "test-api-signing-key-that-is-at-least-32-bytes",
             "CACHE_TYPE": "SimpleCache",
             "CACHE_DEFAULT_TIMEOUT": 30,
+            "LOG_DIR": str(tmp_path / "logs"),
         }
     )
     with application.app_context():

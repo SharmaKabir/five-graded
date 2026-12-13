@@ -26,6 +26,7 @@ def client_environment(tmp_path, monkeypatch):
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
             "JWT_SECRET_KEY": "client-test-api-signing-key-that-is-at-least-32-bytes",
             "CACHE_TYPE": "SimpleCache",
+            "LOG_DIR": str(tmp_path / "api-logs"),
         }
     )
     with api_app.app_context():
@@ -52,6 +53,7 @@ def client_environment(tmp_path, monkeypatch):
             "SESSION_CACHE_DIR": str(tmp_path / "sessions"),
             "WTF_CSRF_ENABLED": True,
             "API_BASE_URL": "http://test-api.local",
+            "LOG_DIR": str(tmp_path / "client-logs"),
         }
     )
     yield client_app, client_app.test_client(), api_app

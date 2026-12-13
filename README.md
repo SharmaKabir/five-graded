@@ -25,9 +25,9 @@ In the API terminal:
 source .venv/bin/activate
 cd api_app
 export API_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
-flask --app run.py init-db
-flask --app run.py create-admin
-flask --app run.py create-employee
+python -m flask --app run.py init-db
+python -m flask --app run.py create-admin
+python -m  flask --app run.py create-employee
 python run.py
 ```
 
@@ -75,7 +75,13 @@ An employee cannot make decisions. An Admin cannot alter a terminal decision. Va
 
 The API caches leave-list reads for 30 seconds. Cache keys include the authenticated user, role, and normalized filters; employees cannot receive another employee's cached data. Create, update, cancel, approve, and reject operations clear the cache. The list response includes a `cached` boolean for the local demonstration. Run `python -m pytest -q api_app/tests/test_cache.py` to verify a repeat read is cached and a create returns fresh data.
 
-Both applications emit structured JSON logs to standard error. Authentication outcomes, denied actions, leave activity, and unexpected errors are logged without passwords, password hashes, JWTs, cookies, or configured secrets. There are no application log files to rotate locally; retain output according to the host's log policy. For systemd deployments, configure journald size and age limits (for example, `SystemMaxUse` and `MaxRetentionSec`) and avoid retaining sensitive request payloads.
+Both applications emit structured JSON logs to standard error and to separate files: `api_app/instance/logs/api.log` and `client_app/instance/logs/client.log`. Each file rotates at approximately 1 MiB, retaining up to three backups, and is ignored by Git. Authentication outcomes, denied actions, leave activity, and unexpected errors are logged without passwords, password hashes, JWTs, cookies, or configured secrets. To watch both files as events occur, run from the project root:
+
+```bash
+tail -f api_app/instance/logs/api.log client_app/instance/logs/client.log
+```
+
+The files are created when the applications start. Use private log storage and a host-managed logging solution for multi-process deployments; Python's rotating file handler is intended here for the single-process development servers. For systemd deployments, configure journald size and age limits and avoid retaining sensitive request payloads.
 
 ## Tests
 

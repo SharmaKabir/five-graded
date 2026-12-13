@@ -1,4 +1,11 @@
+import json
+from logging.handlers import RotatingFileHandler
+
 import pytest
+from flask import Flask
+
+from api_app.app import logging_config as api_logging
+from client_app.app import logging_config as client_logging
 
 
 def test_signup_creates_employee_with_short_password(client):
@@ -55,6 +62,40 @@ def test_invalid_login_is_rejected_without_token(client):
 
     assert response.status_code == 401
     assert response.get_json() == {"error": "Invalid email or password"}
+
+
+def test_login_is_logged_to_file_and_stderr(capsys, client, tmp_path):
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "employee@example.test", "password": "employee-pass"},
+    )
+
+    assert response.status_code == 200
+    records = [json.loads(line) for line in (tmp_path / "logs" / "api.log").read_text().splitlines()]
+    event = next(record for record in records if record["event"] == "login_succeeded")
+    assert event["outcome"] == "success"
+    assert "login_succeeded" in capsys.readouterr().err
+    assert "employee-pass" not in json.dumps(records)
+    assert response.get_json()["access_token"] not in json.dumps(records)
+
+
+@pytest.mark.parametrize(
+    "logging_config,filename",
+    [(api_logging, "api.log"), (client_logging, "client.log")],
+)
+def test_log_files_rotate_without_duplicate_handlers(tmp_path, logging_config, filename):
+    app = Flask(filename, instance_path=str(tmp_path / filename))
+    logging_config.configure_logging(app, f"test_{filename}")
+    logging_config.configure_logging(app, f"test_{filename}")
+    handler = next(handler for handler in app.logger.handlers if isinstance(handler, RotatingFileHandler))
+    handler.maxBytes = 1
+
+    app.logger.info("first_event")
+    app.logger.info("second_event")
+
+    log_path = tmp_path / filename / "logs" / filename
+    assert json.loads(log_path.read_text())["event"] == "second_event"
+    assert json.loads(log_path.with_name(filename + ".1").read_text())["event"] == "first_event"
 
 
 def test_login_requires_json_fields(client):
